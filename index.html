@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Love Test 💕</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a0010, #3d0030, #1a0010);
+      font-family: 'Georgia', serif;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .hearts-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .heart-float {
+      position: absolute;
+      font-size: 1.5rem;
+      animation: floatUp linear infinite;
+      opacity: 0.15;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0.15; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+
+    .screen {
+      display: none;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 520px;
+      padding: 20px;
+    }
+
+    .screen.active { display: block; }
+
+    .card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,100,150,0.3);
+      border-radius: 24px;
+      padding: 40px 36px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 60px rgba(255,50,100,0.2);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #ff6b9d;
+      text-shadow: 0 0 20px rgba(255,107,157,0.8);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #ffb3cc;
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+      font-style: italic;
+    }
+
+    .creator-tag {
+      font-size: 0.8rem;
+      color: #ff6b9d;
+      opacity: 0.7;
+      margin-top: 16px;
+      letter-spacing: 1px;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 50px;
+      border: 1px solid rgba(255,100,150,0.4);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      margin-bottom: 16px;
+      text-align: center;
+      transition: border 0.3s;
+    }
+
+    input::placeholder { color: rgba(255,255,255,0.4); }
+    input:focus { border-color: #ff6b9d; box-shadow: 0 0 12px rgba(255,107,157,0.4); }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 50px;
+      border: none;
+      background: linear-gradient(135deg, #ff6b9d, #c0392b);
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      font-family: 'Georgia', serif;
+      letter-spacing: 1px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(255,107,157,0.4);
+    }
+
+    .btn:hover { transform: scale(1.03); box-shadow: 0 6px 28px rgba(255,107,157,0.6); }
+
+    .error-msg {
+      color: #ff4466;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      min-height: 20px;
+    }
+
+    /* Question screen */
+    .progress-bar-wrap {
+      background: rgba(255,255,255,0.1);
+      border-radius: 50px;
+      height: 8px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #ff6b9d, #ff4466);
+      border-radius: 50px;
+      transition: width 0.4s ease;
+    }
+
+    .q-counter {
+      font-size: 0.85rem;
+      color: #ffb3cc;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      color: #fff;
+      margin-bottom: 28px;
+      line-height: 1.6;
+      min-height: 60px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      padding: 13px 20px;
+      border-radius: 50px;
+      border: 1px solid rgba(255,100,150,0.35);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      font-family: 'Georgia', serif;
+    }
+
+    .option-btn:hover {
+      background: rgba(255,107,157,0.25);
+      border-color: #ff6b9d;
+      transform: scale(1.02);
+    }
+
+    .option-btn.selected {
+      background: linear-gradient(135deg, #ff6b9d, #c0392b);
+      border-color: transparent;
+      box-shadow: 0 4px 16px rgba(255,107,157,0.5);
+    }
+
+    /* Result screen */
+    .flames-display {
+      font-size: 3.5rem;
+      margin: 20px 0 10px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .result-label {
+      font-size: 1.6rem;
+      color: #ff6b9d;
+      text-shadow: 0 0 20px rgba(255,107,157,0.9);
+      margin-bottom: 8px;
+    }
+
+    .result-desc {
+      color: #ffb3cc;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .names-display {
+      font-size: 1.2rem;
+      color: #fff;
+      margin-bottom: 16px;
+      letter-spacing: 1px;
+    }
+
+    .thank-msg {
+      font-size: 0.9rem;
+      color: #ffb3cc;
+      font-style: italic;
+      margin-top: 20px;
+      line-height: 1.7;
+    }
+
+    /* Admin screen */
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 0.82rem;
+    }
+
+    .admin-table th {
+      background: rgba(255,107,157,0.3);
+      padding: 8px;
+      text-align: left;
+    }
+
+    .admin-table td {
+      padding: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      vertical-align: top;
+    }
+
+    .admin-table tr:hover td { background: rgba(255,255,255,0.04); }
+
+    .back-btn {
+      background: transparent;
+      border: 1px solid rgba(255,100,150,0.4);
+      color: #ffb3cc;
+      padding: 10px 24px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-family: 'Georgia', serif;
+      margin-top: 16px;
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover { background: rgba(255,107,157,0.15); }
+
+    .score-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 50px;
+      font-size: 0.78rem;
+      font-weight: bold;
+    }
+
+    .score-high { background: rgba(255,107,157,0.3); color: #ff6b9d; }
+    .score-mid  { background: rgba(255,200,50,0.2);  color: #ffd700; }
+    .score-low  { background: rgba(100,100,255,0.2); color: #aab4ff; }
+  </style>
+</head>
+<body>
+
+<!-- Floating hearts background -->
+<div class="hearts-bg" id="heartsBg"></div>
+
+<!-- ENTER SCREEN -->
+<div class="screen active" id="enterScreen">
+  <div class="card">
+    <h1>💕 Love Test</h1>
+    <p class="subtitle">Discover how deep your love truly is...</p>
+    <button class="btn" onclick="goToNames()">Enter ❤️</button>
+    <p class="creator-tag">Created by Ak._.crush</p>
+  </div>
+</div>
+
+<!-- NAMES SCREEN -->
+<div class="screen" id="namesScreen">
+  <div class="card">
+    <h1>💗 Your Name</h1>
+    <p class="subtitle">Enter your name to begin the journey</p>
+    <input type="text" id="name1" placeholder="Your Name 💗" maxlength="30"/>
+    <p class="error-msg" id="nameError"></p>
+    <button class="btn" onclick="startQuiz()">Start Love Test 💕</button>
+  </div>
+</div>
+
+<!-- QUESTION SCREEN -->
+<div class="screen" id="quizScreen">
+  <div class="card">
+    <div class="q-counter" id="qCounter">Question 1 of 20</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="question-text" id="questionText"></div>
+    <div class="options" id="optionsDiv"></div>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div class="screen" id="resultScreen">
+  <div class="card">
+    <h1>💖 Your Result</h1>
+    <div class="names-display" id="namesDisplay"></div>
+    <div class="flames-display" id="flamesEmoji"></div>
+    <div class="result-label" id="resultLabel"></div>
+    <div class="result-desc" id="resultDesc"></div>
+    <div class="thank-msg">
+      ✨ Thank you so much for playing!<br/>
+      With all the love — <strong>ms._.Ak._.crush</strong> 💕
+    </div>
+    <button class="btn" style="margin-top:24px" onclick="goToMessage()">Continue 💌</button>
+  </div>
+</div>
+
+<!-- MESSAGE SCREEN -->
+<div class="screen" id="messageScreen">
+  <div class="card">
+    <h1>💌 Message for Him</h1>
+    <p class="subtitle">Write something special for your strong guy...</p>
+    <textarea id="loveMessage" placeholder="Type your heart out here... 💕" maxlength="500"
+      style="width:100%;min-height:140px;padding:16px;border-radius:16px;border:1px solid rgba(255,100,150,0.4);
+      background:rgba(255,255,255,0.08);color:#fff;font-size:0.95rem;font-family:'Georgia',serif;
+      outline:none;resize:none;margin-bottom:16px;line-height:1.6;"></textarea>
+    <p class="error-msg" id="msgError"></p>
+    <button class="btn" onclick="submitMessage()">Send with Love 💖</button>
+  </div>
+</div>
+
+<!-- FINAL THANK YOU SCREEN -->
+<div class="screen" id="finalScreen">
+  <div class="card">
+    <div style="font-size:3rem;margin-bottom:16px;animation:pulse 1.5s ease-in-out infinite">💖</div>
+    <h1>Thank You!</h1>
+    <p class="subtitle" style="margin-top:8px">Your love & message has been saved 🌹</p>
+    <div id="finalNames" style="font-size:1.1rem;color:#fff;margin:16px 0;letter-spacing:1px"></div>
+    <p style="color:#ffb3cc;font-size:0.9rem;line-height:1.8;font-style:italic">
+      🌟 Your love is unbreakable, eternal and legendary.<br/>
+      He is lucky to have someone like you. 💕
+    </p>
+    <div class="thank-msg" style="margin-top:20px">
+      With all the love — <strong>ms._.Ak._.crush</strong> 💕
+    </div>
+    <button class="btn" style="margin-top:24px" onclick="restartGame()">Play Again 🔄</button>
+  </div>
+</div>
+
+<!-- PASSWORD SCREEN (admin) -->
+<div class="screen" id="passwordScreen">
+  <div class="card">
+    <h1>🔐 Admin Access</h1>
+    <p class="subtitle">Enter password to view answers</p>
+    <input type="password" id="adminPass" placeholder="Password..." />
+    <p class="error-msg" id="passError"></p>
+    <button class="btn" onclick="checkPassword()">Unlock 🔓</button>
+    <br/>
+    <button class="back-btn" onclick="showScreen('enterScreen')">← Back</button>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="screen" id="adminScreen">
+  <div class="card" style="text-align:left">
+    <h1 style="text-align:center">📋 All Responses</h1>
+    <div id="adminData"></div>
+    <div style="text-align:center">
+      <button class="back-btn" onclick="showScreen('enterScreen')">← Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Floating hearts ──────────────────────────────────────────
+  const bg = document.getElementById('heartsBg');
+  const heartChars = ['❤️','💕','💗','💓','💞','💖','🌹'];
+  for (let i = 0; i < 18; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart-float';
+    h.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.animationDuration = (8 + Math.random() * 12) + 's';
+    h.style.animationDelay = (Math.random() * 10) + 's';
+    h.style.fontSize = (1 + Math.random() * 1.5) + 'rem';
+    bg.appendChild(h);
+  }
+
+  // ── Questions ────────────────────────────────────────────────
+  const questions = [
+    {
+      q: "💬 How often do you think about your strong guy in a day?",
+      opts: ["Every single moment 💭", "Many times a day", "Sometimes", "Rarely"]
+    },
+    {
+      q: "🌙 When you can't sleep, what do you think about?",
+      opts: ["My strong guy always 💕", "Our memories together", "Random things", "Nothing special"]
+    },
+    {
+      q: "💌 How do you feel when you receive a message from your strong guy?",
+      opts: ["My heart jumps with joy 💓", "I smile instantly", "It's nice", "Normal feeling"]
+    },
+    {
+      q: "🌹 Would you give up something you love for your strong guy?",
+      opts: ["Anything, without hesitation 💖", "Most things, yes", "Some things", "Probably not"]
+    },
+    {
+      q: "😢 When your strong guy is sad, how do you feel?",
+      opts: ["I feel his pain deeply 💔", "I feel very sad too", "I feel a little sad", "I try to help but feel okay"]
+    },
+    {
+      q: "🌟 Do you see a future with your strong guy?",
+      opts: ["Forever and always 💍", "Yes, a long future", "Maybe", "Not sure yet"]
+    },
+    {
+      q: "🤗 How do you feel in your strong guy's arms / presence?",
+      opts: ["Like home, completely safe 🏡", "Very warm and happy", "Good", "Comfortable"]
+    },
+    {
+      q: "💬 How honest are you with your strong guy?",
+      opts: ["100% — no secrets ever 🔓", "Very honest mostly", "Somewhat honest", "I keep some things private"]
+    },
+    {
+      q: "🎁 Do you remember small details about your strong guy?",
+      opts: ["Every tiny detail 🌸", "Most important things", "Some things", "Not really"]
+    },
+    {
+      q: "🌧️ During a fight, what do you feel?",
+      opts: ["I hate every second apart 💞", "I want to fix it fast", "I need some space", "I stay calm easily"]
+    },
+    {
+      q: "✈️ If your strong guy moved far away, what would you do?",
+      opts: ["Follow him anywhere 🌍", "Do long distance happily", "Try long distance", "It would be very hard"]
+    },
+    {
+      q: "💫 Do you feel proud of your strong guy?",
+      opts: ["Always, he's my world 🌟", "Yes, very often", "Sometimes", "Not always"]
+    },
+    {
+      q: "🤝 Do you support his dreams and goals?",
+      opts: ["I'm his biggest fan 📣", "Yes, fully support", "I try to support", "Sometimes I do"]
+    },
+    {
+      q: "😊 Does seeing your strong guy smile make your day?",
+      opts: ["It's the best thing ever 🌈", "Yes, always", "Usually yes", "Sometimes"]
+    },
+    {
+      q: "💭 Do you imagine growing old with your strong guy?",
+      opts: ["Every single day 👴👵", "Yes, I love that thought", "I've thought about it", "Not really"]
+    },
+    {
+      q: "🌺 How special do you make your strong guy feel?",
+      opts: ["I remind him daily 💌", "Often, I show my love", "Sometimes I do", "I'm not very expressive"]
+    },
+    {
+      q: "🔥 How strong is your love for your strong guy?",
+      opts: ["Unbreakable, eternal 🔥", "Very strong", "Strong", "Growing still"]
+    },
+    {
+      q: "🌙 Do you pray or wish for his happiness?",
+      opts: ["Every night without fail 🙏", "Very often", "Sometimes", "Occasionally"]
+    },
+    {
+      q: "💑 Do you feel incomplete without your strong guy?",
+      opts: ["He completes me entirely 💞", "Yes, very much", "A little bit", "I'm okay alone too"]
+    },
+    {
+      q: "❤️ Final question — How would you describe your love?",
+      opts: ["True love — forever 💍", "Deep and real", "Strong and growing", "Still figuring out"]
+    }
+  ];
+
+  // ── State ────────────────────────────────────────────────────
+  let currentQ = 0;
+  let score = 0;
+  let name1 = '', name2 = '';
+  let answers = [];
+  let allResponses = JSON.parse(localStorage.getItem('loveResponses') || '[]');
+
+  // ── Helpers ──────────────────────────────────────────────────
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function goToNames() { showScreen('namesScreen'); }
+
+  function startQuiz() {
+    name1 = document.getElementById('name1').value.trim();
+    name2 = 'Aakash';
+    if (!name1) {
+      document.getElementById('nameError').textContent = 'Please enter your name 💕';
+      return;
+    }
+    document.getElementById('nameError').textContent = '';
+    currentQ = 0;
+    score = 0;
+    answers = [];
+    answering = false;
+    showScreen('quizScreen');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = questions[currentQ];
+    document.getElementById('qCounter').textContent = `Question ${currentQ + 1} of 20`;
+    document.getElementById('progressBar').style.width = ((currentQ + 1) / 20 * 100) + '%';
+    document.getElementById('questionText').textContent = q.q;
+
+    const div = document.getElementById('optionsDiv');
+    div.innerHTML = '';
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = opt;
+      btn.onclick = () => selectAnswer(i, btn);
+      div.appendChild(btn);
+    });
+  }
+
+  let answering = false; // guard against double-click
+
+  function selectAnswer(index, btn) {
+    if (answering) return; // prevent double-tap bug
+    answering = true;
+
+    // highlight
+    document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+
+    // score: option 0 = 4pts, 1 = 3pts, 2 = 2pts, 3 = 1pt
+    const pts = [4, 3, 2, 1][index];
+    answers.push({ q: questions[currentQ].q, a: questions[currentQ].opts[index] });
+    score += pts;
+
+    setTimeout(() => {
+      currentQ++;
+      answering = false;
+      if (currentQ < 20) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }, 400);
+  }
+
+  function showResult() {
+    // Always FLAMES with Aakash — result is always true love
+    const flamesResult = {
+      emoji: '🔥💕🔥',
+      label: 'TRUE LOVE — Aakash',
+      desc: `${name1} & Aakash — your love is absolutely unbreakable! 💍\nThis is a rare, divine bond — strong, eternal and built to last forever. No storm can shake what you two share. Your love is not just real... it's legendary. 🌹✨`
+    };
+
+    document.getElementById('namesDisplay').textContent = `${name1} 💕 ${name2}`;
+    document.getElementById('flamesEmoji').textContent = flamesResult.emoji;
+    document.getElementById('resultLabel').textContent = flamesResult.label;
+    // use innerHTML so \n renders as line break
+    document.getElementById('resultDesc').innerHTML = flamesResult.desc.replace(/\n/g, '<br/>');
+
+    // Save to storage
+    allResponses.push({
+      name1, name2,
+      score,
+      result: flamesResult.label,
+      answers,
+      date: new Date().toLocaleString()
+    });
+    localStorage.setItem('loveResponses', JSON.stringify(allResponses));
+
+    showScreen('resultScreen');
+  }
+
+  function goToMessage() {
+    document.getElementById('loveMessage').value = '';
+    document.getElementById('msgError').textContent = '';
+    showScreen('messageScreen');
+  }
+
+  function submitMessage() {
+    const msg = document.getElementById('loveMessage').value.trim();
+    if (!msg) {
+      document.getElementById('msgError').textContent = 'Please write something for him 💕';
+      return;
+    }
+    // save message into the last stored response
+    const data = JSON.parse(localStorage.getItem('loveResponses') || '[]');
+    if (data.length > 0) {
+      data[data.length - 1].message = msg;
+      localStorage.setItem('loveResponses', JSON.stringify(data));
+    }
+    document.getElementById('finalNames').textContent = `${name1} 💕 ${name2}`;
+    showScreen('finalScreen');
+  }
+
+  function restartGame() {
+    document.getElementById('name1').value = '';
+    showScreen('enterScreen');
+  }
+
+  // ── Admin ────────────────────────────────────────────────────
+  // Secret: triple-click the creator tag to open admin login
+  let clickCount = 0;
+  let clickTimer = null;
+  document.querySelector('.creator-tag').addEventListener('click', function() {
+    clickCount++;
+    clearTimeout(clickTimer);
+    if (clickCount >= 3) {
+      clickCount = 0;
+      showScreen('passwordScreen');
+      return;
+    }
+    clickTimer = setTimeout(() => { clickCount = 0; }, 800);
+  });
+
+  function checkPassword() {
+    const val = document.getElementById('adminPass').value;
+    if (val === 'AS._.crush') {
+      document.getElementById('adminPass').value = '';
+      document.getElementById('passError').textContent = '';
+      renderAdmin();
+      showScreen('adminScreen');
+    } else {
+      document.getElementById('passError').textContent = 'Wrong password ❌';
+    }
+  }
+
+  function renderAdmin() {
+    const data = JSON.parse(localStorage.getItem('loveResponses') || '[]');
+    const div = document.getElementById('adminData');
+    if (data.length === 0) {
+      div.innerHTML = '<p style="text-align:center;color:#ffb3cc;margin-top:16px">No responses yet 💕</p>';
+      return;
+    }
+
+    let html = '';
+    data.forEach((r, idx) => {
+      const pct = Math.round((r.score / 80) * 100);
+      const badgeClass = pct >= 75 ? 'score-high' : pct >= 50 ? 'score-mid' : 'score-low';
+      html += `
+        <div style="margin-bottom:20px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong style="color:#ff6b9d">${r.name1} 💕 ${r.name2}</strong>
+            <span class="score-badge ${badgeClass}">${pct}% love</span>
+          </div>
+          <div style="font-size:0.78rem;color:#ffb3cc;margin-bottom:8px">${r.date} — ${r.result}</div>
+          ${r.message ? `<div style="background:rgba(255,107,157,0.1);border:1px solid rgba(255,107,157,0.3);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:0.85rem;color:#fff;font-style:italic">💌 Message for Strong Guy:<br/>"${r.message}"</div>` : ''}
+          <table class="admin-table">
+            <tr><th>Question</th><th>Answer</th></tr>
+            ${r.answers.map(a => `<tr><td>${a.q}</td><td>${a.a}</td></tr>`).join('')}
+          </table>
+        </div>`;
+    });
+    div.innerHTML = html;
+  }
+</script>
+</body>
+</html>
